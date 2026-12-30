@@ -12,7 +12,7 @@ namespace NetCoreInstallChecker;
 public struct FrameworkDownloader
 {
     private static readonly NuGetVersion _firstWindowsDesktopOutsideRuntimeVersion = new("5.0.0");
-    const string BaseUrl = "https://dotnetcli.azureedge.net/dotnet";
+    const string BaseUrl = "https://builds.dotnet.microsoft.com/dotnet";
 
     /// <summary>
     /// The desired framework version.

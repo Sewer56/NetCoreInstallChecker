@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading.Tasks;
 using NetCoreInstallChecker.Structs.Config.Enum;
 using NuGet.Versioning;
 using Xunit;
@@ -12,7 +13,7 @@ namespace NetCoreInstallChecker.Tests
         public FrameworkDownloaderTests(ITestOutputHelper testOutputHelper) => _output = testOutputHelper;
 
         [Fact]
-        public void GetDownloadUrls()
+        public async Task GetDownloadUrls()
         {
             // Get all download URLs
             var downloader = new FrameworkDownloader(new NuGetVersion("5.0.0"), FrameworkName.App);
@@ -23,17 +24,16 @@ namespace NetCoreInstallChecker.Tests
                     foreach (var format in Enum.GetValues<Format>())
                     {
                         var label = $"Download URL ({platform}, {arch}, {format}): ";
-                        try
+                        if (format == Format.Executable && (platform == Platform.Linux || platform == Platform.LinuxMusl))
                         {
-                            label += downloader.GetDownloadUrlAsync(arch, platform, format).Result;
-                        }
-                        catch (Exception e)
-                        {
-                            if (e is AggregateException || e is NotSupportedException)
-                                label += "Not Supported";
+                            await Assert.ThrowsAsync<NotSupportedException>(() =>
+                                downloader.GetDownloadUrlAsync(arch, platform, format, tryGetLatestPatch: false));
+                            continue;
                         }
 
-                        _output.WriteLine(label);
+                        var url = await downloader.GetDownloadUrlAsync(arch, platform, format, tryGetLatestPatch: false);
+                        Assert.StartsWith("https://builds.dotnet.microsoft.com/dotnet/Runtime/5.0.0/", url);
+                        _output.WriteLine(label + url);
                     }
                 }
             }

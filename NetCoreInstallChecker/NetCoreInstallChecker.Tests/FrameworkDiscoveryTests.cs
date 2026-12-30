@@ -31,6 +31,12 @@ namespace NetCoreInstallChecker.Tests
             {
                 var configs = finder.GetConfigs(name);
                 _output.WriteLine($"Framework: " + name);
+                if (configs == null)
+                {
+                    _output.WriteLine("Not installed");
+                    continue;
+                }
+
                 _output.WriteLine($"Versions: ");
                 Array.ForEach(configs, x => _output.WriteLine(x.Framework.Version.ToString()));
                 _output.WriteLine($"Locations: ");
